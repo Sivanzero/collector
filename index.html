@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collector Dashboard | Create Batch</title>
+
+  <!-- QR Code Generator -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <!-- Backend API -->
+  <script src="js/api.js" defer></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      padding: 20px;
+    }
+    h1 {
+      color: #00ACC1;
+      margin-bottom: 20px;
+    }
+    .form-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      max-width: 500px;
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+    button {
+      background: #00ACC1;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #008a9a;
+    }
+    .qr-section {
+      margin-top: 20px;
+      text-align: center;
+    }
+    #qrcode canvas {
+      margin: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Collector Dashboard</h1>
+
+  <div class="form-section">
+    <h2>Create New Batch</h2>
+    <form id="batchForm">
+      <label for="batchName">Batch Name</label>
+      <input type="text" id="batchName" required placeholder="Enter batch name">
+
+      <label for="farmerId">Farmer ID</label>
+      <input type="text" id="farmerId" required placeholder="Enter farmer ID">
+
+      <label for="quantity">Quantity (kg)</label>
+      <input type="number" id="quantity" required>
+
+      <button type="submit">Create Batch</button>
+    </form>
+  </div>
+
+  <div class="qr-section">
+    <h2>Batch QR Code</h2>
+    <div id="qrcode"></div>
+    <p id="batchInfo"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById("batchForm");
+    const qrDiv = document.getElementById("qrcode");
+    const batchInfo = document.getElementById("batchInfo");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const batchName = document.getElementById("batchName").value;
+      const farmerId = document.getElementById("farmerId").value;
+      const quantity = document.getElementById("quantity").value;
+
+      // Call backend API (example: api.createBatch)
+      let batchId;
+      try {
+        batchId = await api.createBatch(batchName, farmerId, quantity); 
+        // backend should return unique batch ID
+      } catch (err) {
+        console.error("Batch creation failed", err);
+        alert("Error creating batch");
+        return;
+      }
+
+      // Batch metadata for QR code
+      const batchData = {
+        id: batchId,
+        name: batchName,
+        farmer: farmerId,
+        qty: quantity,
+        timestamp: new Date().toISOString()
+      };
+
+      // Show info
+      batchInfo.textContent = `Batch Created: ${batchName} (ID: ${batchId})`;
+
+      // Clear previous QR
+      qrDiv.innerHTML = "";
+
+      // Generate QR code with batch JSON
+      QRCode.toCanvas(JSON.stringify(batchData), { width: 200 }, function (err, canvas) {
+        if (err) console.error(err);
+        qrDiv.appendChild(canvas);
+      });
+    });
+  </script>
+</body>
+</html>
